@@ -1,0 +1,11 @@
+split,action,commands
+dev,archive,6
+dev,assign,12
+dev,delete,10
+dev,edit_due,13
+dev,move,9
+test,archive,32
+test,assign,29
+test,delete,35
+test,edit_due,30
+test,move,24

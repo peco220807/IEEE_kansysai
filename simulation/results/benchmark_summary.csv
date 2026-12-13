@@ -1,0 +1,3 @@
+split,boards,commands,irreversible_share,typo_share,qualifier_share,mean_candidates,median_candidates,mean_p_max,top1_accuracy
+dev,8,50,0.32,0.2,0.48,9.1,9,0.4839,0.78
+test,22,150,0.4467,0.2867,0.5,7.94,8,0.4895,0.7667
