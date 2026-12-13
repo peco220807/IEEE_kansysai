@@ -34,6 +34,8 @@ This paper makes three contributions. First, we formulate the clarify-or-act dec
 
 *Trust in LLM agent actions.* He et al. report that users readily trust plans and predicted actions that look plausible even when they are wrong, and that involvement in execution does not reliably improve trust calibration [5]. This motivates a policy that decides when confirmation is needed, rather than asking for confirmation on every action. Amershi et al. recommend supporting efficient invocation and dismissal of AI actions and making their consequences clear [6]. Our work turns that guidance into a decision rule for ambiguous references.
 
+*Mixed initiative, clarifying questions, and task boards.* Horvitz argued that an interface agent should weigh the costs and benefits of automated action under uncertainty about the user’s goals, and should use dialog to resolve key uncertainties before acting [7]. In conversational search, Aliannejadi et al. showed that asking clarifying questions improves retrieval for ambiguous queries [8]. Luger and Sellen found a wide gap between what users expect from conversational agents and how these agents actually behave [9], which supports making the assistant’s decisions explicit. Kanban is widely studied in software engineering, and a systematic mapping study summarizes the benefits and challenges reported for its use in software teams [10].
+
 To our knowledge, no study combines a reversibility-aware error cost with clarify-or-act decisions for references to cards on a Kanban board. We state this gap with caution, since our literature search was not exhaustive.
 
 > **[ЗАМЕТКА:** Проверьте ссылки [2] и [3]: нужны полные названия, авторы и площадка. Ссылки [4]–[6] тоже проверить. Этот раздел нужно расширить до 20 источников, которые требует шаблон.**]**
@@ -56,9 +58,11 @@ where k is the number of questions already asked in the session, α sets how qui
 
 The model rests on three assumptions, which we state explicitly:
 
-- The user intends exactly one card, and the candidate set contains that card.
-- A clarifying answer identifies the intended card with probability 1 − e, independent of the command.
-- The costs w_rev, w_irr, c_q, and α are fixed for each deployment and do not depend on the candidate.
+(1) The user intends exactly one card, and the candidate set contains that card.
+
+(2) A clarifying answer identifies the intended card with probability 1 − e, independent of the command.
+
+(3) The costs w_rev, w_irr, c_q, and α are fixed for each deployment and do not depend on the candidate.
 
 The first assumption excludes commands that refer to several cards at once, which are treated separately in future work.
 
@@ -129,19 +133,21 @@ We framed clarify-or-act for Kanban card references as an expected-cost decision
 
 > **[ЗАМЕТКА:** Заключение перепишите под итоговые результаты, особенно если гипотеза не подтвердилась.**]**
 
-### Acknowledgment
-
-[To be completed.]
-
 > **[ЗАМЕТКА:** Укажите гранты или поддержку, если они есть. Если нет, раздел можно удалить.**]**
+
+> **[ЗАМЕТКА:** Раздел Acknowledgment удалён, пока нет информации о гранте или поддержке. Если данные появятся, верните раздел перед References.**]**
 
 ### References
 
-1. P. Tsvilodub, K. Mulligan, T. Snider, R. D. Hawkins, and M. Franke, “Act or Clarify? Modeling Sensitivity to Uncertainty and Cost in Communication,” in Proc. Annual Meeting of the Cognitive Science Society, 2026, arXiv:2602.02843. [Verify venue and year.]
-2. T. D. Nguyen-Hien, Y. W. Teh, W. S. Lee, and T. Zhi-Xuan, “Rational Clarification by Assistive Agents via Value-of-Information Reasoning (REVOIR),” [Verify venue and year.]
-3. ASK-TO-ACT: Embodied agents asking clarification questions, arXiv:2504.00907. [Verify full title and author list.]
-4. PACT: Proactive Asking for Continual Task Assistance, arXiv:2605.24350. [Verify full author list.]
-5. G. He, G. Demartini, and U. Gadiraju, “Plan-Then-Execute: An Empirical Study of User Trust and Team Performance When Using LLM Agents As A Daily Assistant,” arXiv:2502.01390, 2025.
-6. S. Amershi et al., “Guidelines for Human-AI Interaction,” in Proc. CHI Conference on Human Factors in Computing Systems, 2019.
+1. P. Tsvilodub, K. Mulligan, T. Snider, R. D. Hawkins, and M. Franke, “Act or Clarify? Modeling Sensitivity to Uncertainty and Cost in Communication,” arXiv:2602.02843, 2026. [Verify: publication in Proc. Annual Meeting of the Cognitive Science Society (CogSci 2026) could not be confirmed.]
+2. T. D. Nguyen-Hien, Y. W. Teh, W. S. Lee, and T. Zhi-Xuan, “Rational Clarification by Assistive Agents via Value-of-Information Reasoning,” arXiv:2609.37588, 2026.
+3. R. Ramrakhya, M. Chang, X. Puig, R. Desai, Z. Kira, and R. Mottaghi, “Grounding Multimodal LLMs to Embodied Agents that Ask for Help with Reinforcement Learning,” arXiv:2504.00907, 2025.
+4. C. He, S. Li, C. Ma, B. Zou, L. Sun, J. Chen, J. Xing, Y. Shi, and H. Ma, “PACT: Proactive Asking for Continual Task Assistance in Human-Robot Collaboration,” arXiv:2605.24350, 2026.
+5. G. He, G. Demartini, and U. Gadiraju, “Plan-Then-Execute: An Empirical Study of User Trust and Team Performance When Using LLM Agents As A Daily Assistant,” in Proc. CHI Conf. Human Factors in Computing Systems (CHI ’25), 2025, Art. no. 414, doi: 10.1145/3706598.3713218.
+6. S. Amershi, D. Weld, M. Vorvoreanu, A. Fourney, B. Nushi, P. Collisson, J. Suh, S. Iqbal, P. Bennett, K. Inkpen, J. Teevan, R. Kikin-Gil, and E. Horvitz, “Guidelines for Human-AI Interaction,” in Proc. CHI Conf. Human Factors in Computing Systems (CHI ’19), Glasgow, UK, 2019, doi: 10.1145/3290605.3300233.
+7. E. Horvitz, “Principles of Mixed-Initiative User Interfaces,” in Proc. SIGCHI Conf. Human Factors in Computing Systems (CHI ’99), Pittsburgh, PA, USA, 1999, pp. 159–166, doi: 10.1145/302979.303030.
+8. M. Aliannejadi, H. Zamani, F. Crestani, and W. B. Croft, “Asking Clarifying Questions in Open-Domain Information-Seeking Conversations,” in Proc. 42nd Int. ACM SIGIR Conf. Research and Development in Information Retrieval (SIGIR ’19), 2019, pp. 475–484, doi: 10.1145/3331184.3331265.
+9. E. Luger and A. Sellen, “‘Like Having a Really Bad PA’: The Gulf between User Expectation and Experience of Conversational Agents,” in Proc. CHI Conf. Human Factors in Computing Systems (CHI ’16), San Jose, CA, USA, 2016, pp. 5286–5297, doi: 10.1145/2858036.2858288.
+10. M. O. Ahmad, D. Dennehy, K. Conboy, and M. Oivo, “Kanban in software engineering: A systematic mapping study,” J. Syst. Softw., vol. 137, pp. 96–113, Mar. 2018, doi: 10.1016/j.jss.2017.11.045.
 
 > **[ЗАМЕТКА:** Список литературы содержит 6 записей, а шаблон требует минимум 20. Добавьте остальные источники (Kanban, голосовые ассистенты, уточняющие вопросы) и проверьте каждую запись. Записи с пометкой «Verify» нужно сверить с первоисточником до подачи.**]**
