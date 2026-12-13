@@ -1,0 +1,147 @@
+# A Cost-Aware Clarify-or-Act Policy for Resolving Card References in Kanban Board Commands
+
+**Symbat Saparbay**, School of Software Engineering, Astana IT University, Astana, Kazakhstan, 240806@astanait.edu.kz
+
+**Akbope Bakytkeldy**, School of Software Engineering, Astana IT University, Astana, Kazakhstan, 242170@astanait.edu.kz
+
+---
+
+**Abstract**—Voice and text commands can make Kanban board management faster, but short commands such as “move the task to review” often match several cards, and an assistant that guesses wrongly may change the wrong item. This paper studies when a board assistant should ask a clarifying question and when it should act on its most likely interpretation. We model this choice as an expected-cost decision in which the cost of an error depends on whether the resulting board change can be undone, and the cost of asking grows as the user answers more questions in one session. We compare always-act, always-ask, and confidence-threshold policies with the proposed policy on a labeled set of ambiguous commands over simulated boards, using a simulated user with controlled error rates. The reported measures are irreversible errors, reversible errors, the number of clarifying questions, and total weighted cost. [Results to be inserted.] The study uses a rule-based candidate generator and a simulated user, so it does not measure real user behavior.
+
+> **[ЗАМЕТКА:** В аннотации замените «[Results to be inserted.]» на 1–2 предложения с ключевыми цифрами после эксперимента. Пока цифр нет, не добавляйте их выдуманными.**]**
+
+**Keywords**—Kanban; task management; clarification; decision under uncertainty; expected cost; conversational assistants
+
+---
+
+## Introduction
+
+Kanban boards are widely used to track work, and voice and text interfaces lower the effort of updating them during meetings or while away from the screen. Natural-language commands raise a referent problem, however. A command such as “assign it to Aidar” or “move the bug to done” may match several cards once the board contains similar titles, columns, or assignees. An assistant that resolves the reference silently can modify a card the user did not mean, and a wrong change is harmless only when it is easy to revert.
+
+Recent work treats clarify-or-act as a trade-off between the expected benefit of a question and the cost of acting under uncertainty. Studies of human communication show that people ask more when acting incorrectly is costly [1], and decision-theoretic models of assistive agents weigh the value of information against the cost of asking [2]. In embodied settings, ASK-TO-ACT and related frameworks learn when to ask before fetching an object [3]. These works usually assume a uniform cost for errors. On a board, that assumption does not hold: moving a card to a later column can be undone in one step, whereas deleting a card, or reassigning one that carries history and dependencies, cannot.
+
+The system we study follows a propose-and-confirm flow. A command is parsed into one or more proposed actions, the user reviews them, and only confirmed actions are saved to the board. The clarify-or-act decision comes before the proposal step: it determines whether the reference is resolved automatically or whether the user is asked to identify the card before any proposal is shown.
+
+This paper makes three contributions. First, we formulate the clarify-or-act decision for card references with an error cost that depends on the reversibility of the proposed action and a cost of asking that grows with fatigue. Second, we compare four policies on a labeled benchmark of ambiguous commands with a simulated user. Third, we report a sensitivity analysis over the cost weights, which are assumptions and cannot be fixed from first principles. The remainder of the paper reviews related work, defines the problem, describes the policies, reports the setup and results, and discusses limitations.
+
+> **[ЗАМЕТКА:** Вклад (третий пункт и первый) должен совпадать с тем, что реально получилось в эксперименте. Если усталость не войдёт в итоговые результаты, уберите её упоминание здесь.**]**
+
+## Related Work
+
+*Clarification as decision-making.* Tsvilodub et al. show that human clarification requests track both uncertainty about the speaker’s goal and the cost of acting without more information [1]. Nguyen-Hien et al. propose REVOIR, which asks a question only when its expected improvement in task reward justifies the cost, and achieves comparable success with fewer questions [2]. Both studies use task reward or regret as the criterion. Neither models the reversibility of actions in a structured application state, such as a task board.
+
+*Clarification for assistants and robots.* ASK-TO-ACT [3] and proactive-asking frameworks for continual task assistance [4] train agents to ask targeted questions before acting. Their evaluation domains are household tasks and multimodal settings, and their utility metrics trade accuracy against question frequency. They do not separate errors by whether they can be undone.
+
+*Trust in LLM agent actions.* He et al. report that users readily trust plans and predicted actions that look plausible even when they are wrong, and that involvement in execution does not reliably improve trust calibration [5]. This motivates a policy that decides when confirmation is needed, rather than asking for confirmation on every action. Amershi et al. recommend supporting efficient invocation and dismissal of AI actions and making their consequences clear [6]. Our work turns that guidance into a decision rule for ambiguous references.
+
+To our knowledge, no study combines a reversibility-aware error cost with clarify-or-act decisions for references to cards on a Kanban board. We state this gap with caution, since our literature search was not exhaustive.
+
+> **[ЗАМЕТКА:** Проверьте ссылки [2] и [3]: нужны полные названия, авторы и площадка. Ссылки [4]–[6] тоже проверить. Этот раздел нужно расширить до 20 источников, которые требует шаблон.**]**
+
+## Problem Formulation
+
+Let B denote a board state, consisting of columns, cards with titles and fields, assignees, and an action history, and let x be a user command. Parsing x against B yields a set of candidate cards C(x) = {c_1, …, c_n} and a candidate action a with type r ∈ {reversible, irreversible}. We estimate a distribution p_i = P(c_i | x, B) over candidates, with p_max = max_i p_i. The assistant chooses among three options: act on the most probable candidate, ask a clarifying question, or show the candidates for selection. In this paper we restrict the choice to act and ask.
+
+Errors are weighted by reversibility. Let w_rev and w_irr be the costs of a wrong reversible and a wrong irreversible change, with w_irr > w_rev, and let c_q be the base cost of asking, which covers user time and friction. Let e be the probability that the simulated user answers a clarifying question incorrectly. The expected losses of the two options are:
+
+E_act = (1 − p_max) · w(r)  (1)
+
+E_ask = c_q(k) + e · w(r)  (2)
+
+c_q(k) = c_q · (1 + α · k)  (3)
+
+where k is the number of questions already asked in the session, α sets how quickly the cost of asking grows with fatigue, and w(r) equals w_rev or w_irr according to the reversibility of the action. The assistant asks when E_ask < E_act. Because E_ask − E_act depends on w(r), an irreversible action makes asking more attractive at the same confidence level, while a reversible one tolerates more uncertainty. With α = 0, the cost of asking is constant and the rule reduces to the version without fatigue.
+
+> **[ЗАМЕТКА:** Формулы (1)–(3) уже в тексте. Проверьте, что α и k определены выше и совпадают со значениями в разделе V.**]**
+
+The model rests on three assumptions, which we state explicitly:
+
+- The user intends exactly one card, and the candidate set contains that card.
+- A clarifying answer identifies the intended card with probability 1 − e, independent of the command.
+- The costs w_rev, w_irr, c_q, and α are fixed for each deployment and do not depend on the candidate.
+
+The first assumption excludes commands that refer to several cards at once, which are treated separately in future work.
+
+## Policies
+
+We compare four policies. Always-act selects the highest-probability candidate. Always-ask asks whenever more than one candidate has nonzero probability. Threshold asks when p_max falls below a value τ, chosen on a development split. The proposed policy applies the decision rule above with w_rev, w_irr, c_q, and α set as described in the experimental setup. Ties and single-candidate cases are resolved by acting, so no policy asks when the reference is unambiguous.
+
+### Worked Example
+
+To illustrate the rule, consider two commands with the same two candidates, p_1 = 0.7 and p_2 = 0.3, with e = 0.05 and k = 0. For “move the review task to done”, the action is reversible, so w(r) = w_rev = 1. Equation (1) gives E_act = 0.3 and Equation (2) gives E_ask = 1.5 + 0.05 = 1.55, so the assistant acts. For “delete the login task”, the action is irreversible, so w(r) = w_irr = 10. Now E_act = 3.0 and E_ask = 2.0, so the assistant asks. The probabilities are the same in both cases, and only the reversibility of the action changes the decision. These numbers are illustrative and are not experimental results.
+
+> **[ЗАМЕТКА:** Пример с k = 0. Если меняете α или c_q по умолчанию, пересчитайте цифры здесь.**]**
+
+### Policies Compared
+
+| **Policy**          | **Decision rule**      | **Asks when**          |
+|---------------------|------------------------|------------------------|
+| Always-act          | Act on top candidate   | Never                  |
+| Always-ask          | Ask if ambiguous       | Two or more candidates |
+| Threshold           | Ask if p_max below τ   | p_max < τ              |
+| Reversibility-aware | Ask if E_ask < E_act   | Eqs. (1)–(3)           |
+
+## Experimental Setup
+
+*Benchmark.* We plan a benchmark of 200 ambiguous commands over 30 simulated boards with 20 to 60 cards each. Commands are generated from templates with paraphrases and typical typos, and each command is labeled with its gold card and with the reversibility of the implied action. Fifty commands form the development split used to choose τ, and 150 form the test split.
+
+Each board contains columns, cards with identifiers, titles, assignees, due dates, and dependencies, and an action history. The action vocabulary has five operations:
+
+- move a card between columns (reversible);
+- change the assignee (reversible);
+- edit a field such as the due date (reversible);
+- archive a card (irreversible without a backup);
+- delete a card (irreversible).
+
+*Candidate generation.* Candidates are produced by a rule-based matcher that scores cards by title token overlap, column, assignee, and recency. Scores are normalized with a softmax to give the probabilities p_i. This keeps the experiment independent of a language model, so the results apply to this generator. Replacing it with an LLM parser is left for future work.
+
+*Simulated user.* When the assistant asks, the simulated user selects the gold card with probability 1 − e, and a random other candidate otherwise. We set e to 0, 0.05, and 0.10. Default cost weights are w_rev = 1, w_irr = 10, c_q = 1.5, and α = 0.2. A sensitivity grid varies w_irr over {3, 10, 30}, c_q over {0.5, 1.5, 3}, and α over {0, 0.2, 0.5}.
+
+> **[ЗАМЕТКА:** Значения по умолчанию (w_irr = 10, c_q = 1.5, α = 0.2) и сетки — это предположения. Перед запуском решите, фиксируете ли их до эксперимента.**]**
+
+*Reproducibility.* Board generators, command templates, and random seeds will be released with the paper, so each comparison can be rerun. All policies use the same candidate probabilities, so differences come from the decision rule alone.
+
+*Metrics.* We report the rate of irreversible errors, the rate of reversible errors, the mean number of clarifying questions per command, the number of questions per 100 commands, and the total weighted cost. Differences between policies are assessed with paired bootstrap confidence intervals over commands.
+
+## Results
+
+[Results to be inserted after experiments. Planned content: a table comparing the four policies on the test split for each value of e, a sensitivity analysis over w_irr, c_q, and α, and a figure showing the trade-off between irreversible errors and questions asked per 100 commands.]
+
+> **[ЗАМЕТКА:** Этот раздел полностью пустой. Заполните после эксперимента. Если результатов не будет, статью лучше не подавать на этот дедлайн.**]**
+
+## Discussion and Limitations
+
+The main claim depends on the assumption that irreversible errors are much costlier than reversible ones. If users do not value that difference, the reversibility-aware policy reduces to a threshold policy and offers no gain. The sensitivity analysis shows where the advantage holds and where it disappears.
+
+The study has four limitations. The candidate generator is rule-based, so its probabilities may be less well calibrated than those of a language model. The simulated user does not capture hesitation, a change of mind, or the cost of reading a question. The boards are synthetic and smaller than many production boards. Finally, the cost weights are set by the authors and are not derived from user data.
+
+User fatigue is modeled through the parameter α and is not measured. Whether repeated questions actually reduce willingness to keep using the assistant can only be tested with real users, for example through a short survey after a session.
+
+> **[ЗАМЕТКА:** Ограничения пересмотрите после результатов. Если α окажется неважным, это тоже нужно написать.**]**
+
+Threats to validity fall into three groups. For internal validity, the simulated user and the candidate generator are under our control, so the comparison measures the decision rule rather than the generator’s accuracy. For external validity, synthetic boards and template commands may understate the variety of real phrasing and the size of real projects. For construct validity, the weights assign a numerical value to a wrong change, and another team could reasonably choose different values. The sensitivity analysis addresses this last concern directly.
+
+The decision rule also suggests an interface consequence. When the policy asks, the question should name the candidates and the action explicitly, so the answer takes a single tap or word. When it acts on a reversible change, the interface should show an undo control rather than a confirmation dialog. Both choices follow from the cost model and could be tested in a later user study, but they are not evaluated here.
+
+## Conclusion
+
+We framed clarify-or-act for Kanban card references as an expected-cost decision, in which the cost of an error depends on whether the change can be reversed and the cost of asking grows with fatigue. The formulation is simple, requires no language model or interface to evaluate, and yields a testable prediction about when clarification should be used. Future work will replace the rule-based candidate generator with an LLM parser, collect real user data to estimate the cost weights, and extend the policy with a list-selection option.
+
+> **[ЗАМЕТКА:** Заключение перепишите под итоговые результаты, особенно если гипотеза не подтвердилась.**]**
+
+### Acknowledgment
+
+[To be completed.]
+
+> **[ЗАМЕТКА:** Укажите гранты или поддержку, если они есть. Если нет, раздел можно удалить.**]**
+
+### References
+
+1. P. Tsvilodub, K. Mulligan, T. Snider, R. D. Hawkins, and M. Franke, “Act or Clarify? Modeling Sensitivity to Uncertainty and Cost in Communication,” in Proc. Annual Meeting of the Cognitive Science Society, 2026, arXiv:2602.02843. [Verify venue and year.]
+2. T. D. Nguyen-Hien, Y. W. Teh, W. S. Lee, and T. Zhi-Xuan, “Rational Clarification by Assistive Agents via Value-of-Information Reasoning (REVOIR),” [Verify venue and year.]
+3. ASK-TO-ACT: Embodied agents asking clarification questions, arXiv:2504.00907. [Verify full title and author list.]
+4. PACT: Proactive Asking for Continual Task Assistance, arXiv:2605.24350. [Verify full author list.]
+5. G. He, G. Demartini, and U. Gadiraju, “Plan-Then-Execute: An Empirical Study of User Trust and Team Performance When Using LLM Agents As A Daily Assistant,” arXiv:2502.01390, 2025.
+6. S. Amershi et al., “Guidelines for Human-AI Interaction,” in Proc. CHI Conference on Human Factors in Computing Systems, 2019.
+
+> **[ЗАМЕТКА:** Список литературы содержит 6 записей, а шаблон требует минимум 20. Добавьте остальные источники (Kanban, голосовые ассистенты, уточняющие вопросы) и проверьте каждую запись. Записи с пометкой «Verify» нужно сверить с первоисточником до подачи.**]**
