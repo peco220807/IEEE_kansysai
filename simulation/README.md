@@ -58,7 +58,7 @@ These choices are needed to run the experiment. Section 5 should state the ones 
    are parsed by the templates and assumed correct.
 6. **Commands.** Action drawn uniformly from the five actions (about 40% irreversible). The
    gold card is one of the 10 most recently touched cards in half of the commands, otherwise
-   any card. The reference uses 1 or 2 of the 3 title words; about 25% get a typo, 25% name the
+   any card. The reference uses 1 or 2 of the 3 title words; 30% get a typo (20% of dev and 28.7% of test commands in the generated set), 25% name the
    assignee ("dana's login bug") and 25% name the column ("login bug in review").
 7. **τ** is chosen separately for each (e, weights) setting as the value in {0.00, 0.01, …, 1.00}
    with the lowest total weighted cost on dev; ties go to the smaller τ.
@@ -71,11 +71,9 @@ These choices are needed to run the experiment. Section 5 should state the ones 
 11. **Bootstrap** resamples test commands with replacement (percentile 95% CI). It ignores the
     session structure.
 
-## Differences from the current Section 5 text
+## Differences from the Section 5 text (resolved)
 
-- The text says boards contain **dependencies** and an **action history**. The code has no
-  dependencies; the history is reduced to a recency order of cards. Either drop "dependencies"
-  from the text or add them, but they would not affect any result.
-- The text says scores are normalized "with a softmax"; it should also say over which cards
-  (decision 3).
-- The text does not say what a session is (decision 1) or how τ is chosen (decision 7).
+Section 5 of the draft now matches the code: "dependencies" was removed from the board
+description, the history is described as a recency rank, the softmax is said to run over
+candidates only (decision 3), and sessions (decision 1) and the choice of τ (decision 7) have
+their own paragraphs.
