@@ -38,8 +38,6 @@ This paper makes three contributions. First, we formulate the clarify-or-act dec
 
 To our knowledge, no study combines a reversibility-aware error cost with clarify-or-act decisions for references to cards on a Kanban board. We state this gap with caution, since our literature search was not exhaustive.
 
-> **[ЗАМЕТКА:** Ссылки [1]–[6] проверены и дополнены 13.12.2026 (открытый пункт — площадка [1], см. заметку к References). Раздел расширен до 20 источников по шаблону: [7]–[20] добавлены и проверены по Crossref и репозиториям.**]**
-
 ## Problem Formulation
 
 Let B denote a board state, consisting of columns, cards with titles and fields, assignees, and an action history, and let x be a user command. Parsing x against B yields a set of candidate cards C(x) = {c_1, …, c_n} and a candidate action a with type r ∈ {reversible, irreversible}. We estimate a distribution p_i = P(c_i | x, B) over candidates, with p_max = max_i p_i. The assistant chooses among three options: act on the most probable candidate, ask a clarifying question, or show the candidates for selection. In this paper we restrict the choice to act and ask.
@@ -53,8 +51,6 @@ E_ask = c_q(k) + e · w(r)  (2)
 c_q(k) = c_q · (1 + α · k)  (3)
 
 where k is the number of questions already asked in the session, α sets how quickly the cost of asking grows with fatigue, and w(r) equals w_rev or w_irr according to the reversibility of the action. The assistant asks when E_ask < E_act. Because E_ask − E_act depends on w(r), an irreversible action makes asking more attractive at the same confidence level, while a reversible one tolerates more uncertainty. With α = 0, the cost of asking is constant and the rule reduces to the version without fatigue.
-
-> **[ЗАМЕТКА:** Проверено 13.12.2026: α и k определены сразу после формулы (3); α = 0.2 совпадает со значением в разделе V. Если меняете значения в разделе V, проверьте снова.**]**
 
 The model rests on three assumptions, which we state explicitly:
 
@@ -74,9 +70,7 @@ We compare four policies. Always-act selects the highest-probability candidate. 
 
 To illustrate the rule, consider two commands with the same two candidates, p_1 = 0.7 and p_2 = 0.3, with e = 0.05 and k = 0. For “move the review task to done”, the action is reversible, so w(r) = w_rev = 1. Equation (1) gives E_act = 0.3 and Equation (2) gives E_ask = 1.5 + 0.05 = 1.55, so the assistant acts. For “delete the login task”, the action is irreversible, so w(r) = w_irr = 10. Now E_act = 3.0 and E_ask = 2.0, so the assistant asks. The probabilities are the same in both cases, and only the reversibility of the action changes the decision. These numbers are illustrative and are not experimental results.
 
-> **[ЗАМЕТКА:** Пример с k = 0. Числа пересчитаны 13.12.2026 при c_q = 1.5, e = 0.05 и сходятся (0.3 / 1.55 и 3.0 / 2.0). Если меняете α или c_q по умолчанию, пересчитайте цифры здесь.**]**
-
-### Policies Compared
+**Table I.** Policies compared.
 
 | **Policy**          | **Decision rule**      | **Asks when**          |
 |---------------------|------------------------|------------------------|
@@ -117,9 +111,9 @@ The split is made by board: 8 boards hold the 50 development commands, used only
 
 *Matcher calibration.* On the test split, the top candidate was the gold card for 76.7% of the commands; on the development split, for 78.0%. Over all 200 commands, grouped by p_max into the bins [0, 0.2), [0.2, 0.4), [0.4, 0.6), [0.6, 0.8), and [0.8, 1.0], the bins held 14, 63, 65, 43, and 15 commands, had a mean p_max of 0.17, 0.31, 0.50, 0.70, and 0.88, and had a top-candidate accuracy of 21.4%, 63.5%, 83.1%, 97.7%, and 100%.
 
-*Main comparison.* Table I gives the results of the four policies on the 150 test commands with the default weights.
+*Main comparison.* Table II gives the results of the four policies on the 150 test commands with the default weights.
 
-**Table I.** Policies on the test split (150 commands), w_rev = 1, w_irr = 10, c_q = 1.5, α = 0.2. Error rates are percentages of all test commands, with counts in parentheses.
+**Table II.** Policies on the test split (150 commands), w_rev = 1, w_irr = 10, c_q = 1.5, α = 0.2. Error rates are percentages of all test commands, with counts in parentheses.
 
 | e    | Policy              | τ    | Irrev. errors, % (n) | Rev. errors, % (n) | Questions / 100 | Total cost |
 |------|---------------------|------|----------------------|--------------------|-----------------|------------|
@@ -140,9 +134,9 @@ At e = 0.05 and e = 0.10, the τ chosen on the development split was 0.00, and t
 
 *Paired differences.* For the reversibility-aware policy minus always-act, the difference in irreversible error rate was −10.0 percentage points (95% CI [−14.7, −5.3]) at e = 0, −8.0 [−13.3, −2.7] at e = 0.05, and −6.0 [−12.0, 0.0] at e = 0.10. The difference in reversible error rate was 0.0 at every e. The difference in mean cost per command was −0.21 [−0.67, 0.22], −0.01 [−0.53, 0.51], and +0.12 [−0.46, 0.70]. For the reversibility-aware policy minus threshold at e = 0, the differences were −6.0 [−10.0, −2.7] points in irreversible errors, +7.3 [3.3, 12.0] points in reversible errors, +24.7 [14.7, 34.7] questions per 100 commands, and −0.02 [−0.40, 0.32] in cost per command. At e = 0.05 and e = 0.10, the threshold policy coincided with always-act, so the differences equal those above. For the reversibility-aware policy minus always-ask, the difference in cost per command was −1.45 [−1.62, −1.29] at e = 0, −1.48 [−1.66, −1.31] at e = 0.05, and −1.65 [−1.90, −1.44] at e = 0.10.
 
-*Sensitivity.* Table II compares the total cost of the reversibility-aware and threshold policies over the sensitivity grid. Each row covers the nine combinations of c_q and α for one value of e and w_irr.
+*Sensitivity.* Table III compares the total cost of the reversibility-aware and threshold policies over the sensitivity grid. Each row covers the nine combinations of c_q and α for one value of e and w_irr.
 
-**Table II.** Reversibility-aware versus threshold over the sensitivity grid (9 settings per row). Lower, Equal, and Higher count the settings in which the reversibility-aware policy had a lower, equal, or higher total cost on the test split. CI < 0 and CI > 0 count the settings whose 95% bootstrap interval for the cost difference lies entirely below or above zero. Range is the minimum and maximum mean per-command cost difference.
+**Table III.** Reversibility-aware versus threshold over the sensitivity grid (9 settings per row). Lower, Equal, and Higher count the settings in which the reversibility-aware policy had a lower, equal, or higher total cost on the test split. CI < 0 and CI > 0 count the settings whose 95% bootstrap interval for the cost difference lies entirely below or above zero. Range is the minimum and maximum mean per-command cost difference.
 
 | e    | w_irr | Lower | Equal | Higher | CI < 0 | CI > 0 | τ = 0.00 | Range          |
 |------|-------|-------|-------|--------|--------|--------|----------|----------------|
@@ -170,7 +164,7 @@ The results support a narrower claim than a general cost advantage. The reversib
 
 Two properties of the setup also work against the proposed policy. The matcher's probabilities are underconfident: commands with p_max between 0.2 and 0.4 had a top-candidate accuracy of 63.5%, and those with p_max between 0.4 and 0.6 had 83.1%. Equation (2) uses p_max directly, so the policy overestimates the risk of acting and asked on 63 of the 67 irreversible test commands, although the top candidate was correct for most of them. The threshold policy is not affected in the same way, because τ is tuned on data and absorbs the miscalibration. In addition, with w_rev = 1 below c_q = 1.5, the policy never asks on reversible commands, so its reversible error rate equals that of always-act. Calibrating the matcher's probabilities before applying Equation (2) is a natural extension, but it would have to be evaluated as a separate, explicitly labeled experiment.
 
-The statistical power of the comparison is limited. The test split contains 67 irreversible commands, and at w_irr = 30 each error changes the total cost by 30, so the intervals are wide even where the mean difference is large. The threshold τ is chosen on only 50 development commands and varied between 0.40, 0.28, and 0.00 across settings; τ = 0.00 means that the threshold policy never asks, and part of the equal-cost results in Table II comes from this instability. The paired bootstrap resamples commands and ignores the session structure, which may make the intervals somewhat too narrow.
+The statistical power of the comparison is limited. The test split contains 67 irreversible commands, and at w_irr = 30 each error changes the total cost by 30, so the intervals are wide even where the mean difference is large. The threshold τ is chosen on only 50 development commands and varied between 0.40, 0.28, and 0.00 across settings; τ = 0.00 means that the threshold policy never asks, and part of the equal-cost results in Table III comes from this instability. The paired bootstrap resamples commands and ignores the session structure, which may make the intervals somewhat too narrow.
 
 The study has four limitations. The candidate generator is rule-based, so its probabilities may be less well calibrated than those of a language model. The simulated user does not capture hesitation, a change of mind, or the cost of reading a question. The boards are synthetic and smaller than many production boards. Finally, the cost weights are set by the authors and are not derived from user data.
 
@@ -183,8 +177,6 @@ The decision rule also suggests an interface consequence. When the policy asks, 
 ## Conclusion
 
 We framed clarify-or-act for Kanban card references as an expected-cost decision, in which the cost of an error depends on whether the change can be reversed and the cost of asking grows with fatigue. In a simulation with 200 commands, the resulting policy removed most irreversible errors by asking mainly before irreversible actions. It lowered the total weighted cost relative to a tuned confidence threshold only when irreversible errors were much costlier than reversible ones and the simulated user answered without errors, which is the condition under which the cost model predicts a gain. With user error rates of 0.05 and 0.10, the advantage was not significant. Reversibility-aware clarification is therefore worth its questions mainly for destructive actions with reliable confirmation, and its benefit depends on well-calibrated candidate probabilities. Future work will calibrate the candidate probabilities, evaluate the policy on a larger test set, replace the rule-based candidate generator with an LLM parser, collect real user data to estimate the cost weights, and extend the policy with a list-selection option.
-
-> **[ЗАМЕТКА:** Укажите гранты или поддержку, если они есть. Если нет, раздел можно удалить.**]**
 
 > **[ЗАМЕТКА:** Раздел Acknowledgment удалён, пока нет информации о гранте или поддержке. Если данные появятся, верните раздел перед References.**]**
 
@@ -211,4 +203,4 @@ We framed clarify-or-act for Kanban card references as an expected-cost decision
 19. D. I. K. Sjøberg, A. Johnsen, and J. Solberg, “Quantifying the effect of using Kanban versus Scrum: A case study,” IEEE Softw., vol. 29, no. 5, pp. 47–53, 2012, doi: 10.1109/MS.2012.110.
 20. H. Lei, F. Ganjeizadeh, P. K. Jayachandran, and P. Ozcan, “A statistical analysis of the effects of Scrum and Kanban on software development projects,” Robot. Comput.-Integr. Manuf., vol. 43, pp. 59–67, Feb. 2017, doi: 10.1016/j.rcim.2015.12.001.
 
-> **[ЗАМЕТКА:** Список литературы содержит 20 записей, как требует шаблон. Запись [1] с пометкой «Verify» нужно сверить с первоисточником до подачи. Индексация в Scopus по данным SCImago (проверено 13.12.2026 через поисковую выдачу, страницы SCImago напрямую не открывались): [6], [7], [9], [17], [18] — CHI Proceedings, Scopus ID 31473, охват 1982–1983, 1986, 1988–2024; [8] — SIGIR 2019, Scopus ID 21100933298; [10] — Journal of Systems and Software, ID 19309; [11] — Interacting with Computers, ID 25547, охват 1989–2026; [12], [13] — Human Factors, ID 29755, охват 1958–2026; [14] — Robotics and Autonomous Systems, ID 18079, охват 1988–2026; [15] — ACM Computing Surveys, ID 23038, охват 1969–2025; [16] — Foundations and Trends in Information Retrieval, ID 5100155071, охват 2006, 2008–2025; [19] — IEEE Software, ID 18709, охват 1984–2026; [20] — Robotics and Computer-Integrated Manufacturing, ID 18080, охват 1984–1994, 1996–2026. Итого 15 из 20 (75%). [5] (CHI 2025) пока не входит в охват SCImago. [1]–[4] — препринты arXiv, в Scopus не индексируются. Индексацию в Web of Science через SCImago проверить нельзя.**]**
+> **[ЗАМЕТКА:** Запись [1]: публикация в трудах CogSci 2026 не подтверждена (пометка «Verify» в записи). Сверить с первоисточником до подачи; если не подтвердится, оставить как arXiv и убрать пометку.**]**
