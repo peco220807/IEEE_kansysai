@@ -28,7 +28,7 @@ This paper makes three contributions. First, we formulate the clarify-or-act dec
 
 ## Related Work
 
-*Clarification as decision-making.* Tsvilodub et al. show that human clarification requests track both uncertainty about the speaker’s goal and the cost of acting without more information [1]. Nguyen-Hien et al. propose REVOIR, which asks a question only when its expected improvement in task reward justifies the cost, and achieves comparable success with fewer questions [2]. Both studies use task reward or regret as the criterion. Neither models the reversibility of actions in a structured application state, such as a task board.
+*Clarification as decision-making.* Tsvilodub et al. show that human clarification requests track both uncertainty about the speaker’s goal and the cost of acting without more information [1]. Nguyen-Hien et al. propose REVOIR (Rational Enquiry via Value-of-Information Reasoning), which asks a question only when its expected improvement in task reward justifies the cost, and achieves comparable success with fewer questions [2]. Both studies use task reward or regret as the criterion. Neither models the reversibility of actions in a structured application state, such as a task board.
 
 *Clarification for assistants and robots.* ASK-TO-ACT [3] and proactive-asking frameworks for continual task assistance [4] train agents to ask targeted questions before acting. Their evaluation domains are household tasks and multimodal settings, and their utility metrics trade accuracy against question frequency. They do not separate errors by whether they can be undone.
 
