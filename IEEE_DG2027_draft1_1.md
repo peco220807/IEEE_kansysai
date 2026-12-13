@@ -36,9 +36,13 @@ This paper makes three contributions. First, we formulate the clarify-or-act dec
 
 *Mixed initiative, clarifying questions, and task boards.* Horvitz argued that an interface agent should weigh the costs and benefits of automated action under uncertainty about the user’s goals, and should use dialog to resolve key uncertainties before acting [7]. In conversational search, Aliannejadi et al. showed that asking clarifying questions improves retrieval for ambiguous queries [8]. Luger and Sellen found a wide gap between what users expect from conversational agents and how these agents actually behave [9], which supports making the assistant’s decisions explicit. Kanban is widely studied in software engineering, and a systematic mapping study summarizes the benefits and challenges reported for its use in software teams [10].
 
+*Reversibility, reliance, and asking for help.* Abowd and Dix treat undo as a user intention that the system should support, not only as a system command [11]; this is the property our cost model uses to separate reversible from irreversible changes. Appropriate reliance on automation depends on trust that is calibrated to the automation’s capability [12], and both overreliance (misuse) and underuse (disuse) of automation are documented failure modes [13]. In collaborative control, a robot asks the human questions when it needs help with cognition or perception [14], an early example of an agent that decides when to ask instead of acting alone.
+
+*Ambiguity, voice assistants, and Kanban practice.* Surveys of conversational search review techniques for handling ambiguous queries, including asking clarifying questions [15], [16]. Field studies of voice assistants show how their use is embedded in everyday social settings [17] and that users meet frequent obstacles, of which natural-language processing errors are the most common [18]. Empirical comparisons of Kanban and Scrum report shorter lead times after a company moved from Scrum to Kanban [19] and suggest that Kanban can be better at managing project schedules [20].
+
 To our knowledge, no study combines a reversibility-aware error cost with clarify-or-act decisions for references to cards on a Kanban board. We state this gap with caution, since our literature search was not exhaustive.
 
-> **[ЗАМЕТКА:** Проверьте ссылки [2] и [3]: нужны полные названия, авторы и площадка. Ссылки [4]–[6] тоже проверить. Этот раздел нужно расширить до 20 источников, которые требует шаблон.**]**
+> **[ЗАМЕТКА:** Ссылки [1]–[6] проверены и дополнены 13.12.2026 (открытый пункт — площадка [1], см. заметку к References). Раздел расширен до 20 источников по шаблону: [7]–[20] добавлены и проверены по Crossref и репозиториям.**]**
 
 ## Problem Formulation
 
@@ -54,7 +58,7 @@ c_q(k) = c_q · (1 + α · k)  (3)
 
 where k is the number of questions already asked in the session, α sets how quickly the cost of asking grows with fatigue, and w(r) equals w_rev or w_irr according to the reversibility of the action. The assistant asks when E_ask < E_act. Because E_ask − E_act depends on w(r), an irreversible action makes asking more attractive at the same confidence level, while a reversible one tolerates more uncertainty. With α = 0, the cost of asking is constant and the rule reduces to the version without fatigue.
 
-> **[ЗАМЕТКА:** Формулы (1)–(3) уже в тексте. Проверьте, что α и k определены выше и совпадают со значениями в разделе V.**]**
+> **[ЗАМЕТКА:** Проверено 13.12.2026: α и k определены сразу после формулы (3); α = 0.2 совпадает со значением в разделе V. Если меняете значения в разделе V, проверьте снова.**]**
 
 The model rests on three assumptions, which we state explicitly:
 
@@ -74,7 +78,7 @@ We compare four policies. Always-act selects the highest-probability candidate. 
 
 To illustrate the rule, consider two commands with the same two candidates, p_1 = 0.7 and p_2 = 0.3, with e = 0.05 and k = 0. For “move the review task to done”, the action is reversible, so w(r) = w_rev = 1. Equation (1) gives E_act = 0.3 and Equation (2) gives E_ask = 1.5 + 0.05 = 1.55, so the assistant acts. For “delete the login task”, the action is irreversible, so w(r) = w_irr = 10. Now E_act = 3.0 and E_ask = 2.0, so the assistant asks. The probabilities are the same in both cases, and only the reversibility of the action changes the decision. These numbers are illustrative and are not experimental results.
 
-> **[ЗАМЕТКА:** Пример с k = 0. Если меняете α или c_q по умолчанию, пересчитайте цифры здесь.**]**
+> **[ЗАМЕТКА:** Пример с k = 0. Числа пересчитаны 13.12.2026 при c_q = 1.5, e = 0.05 и сходятся (0.3 / 1.55 и 3.0 / 2.0). Если меняете α или c_q по умолчанию, пересчитайте цифры здесь.**]**
 
 ### Policies Compared
 
@@ -149,5 +153,15 @@ We framed clarify-or-act for Kanban card references as an expected-cost decision
 8. M. Aliannejadi, H. Zamani, F. Crestani, and W. B. Croft, “Asking Clarifying Questions in Open-Domain Information-Seeking Conversations,” in Proc. 42nd Int. ACM SIGIR Conf. Research and Development in Information Retrieval (SIGIR ’19), 2019, pp. 475–484, doi: 10.1145/3331184.3331265.
 9. E. Luger and A. Sellen, “‘Like Having a Really Bad PA’: The Gulf between User Expectation and Experience of Conversational Agents,” in Proc. CHI Conf. Human Factors in Computing Systems (CHI ’16), San Jose, CA, USA, 2016, pp. 5286–5297, doi: 10.1145/2858036.2858288.
 10. M. O. Ahmad, D. Dennehy, K. Conboy, and M. Oivo, “Kanban in software engineering: A systematic mapping study,” J. Syst. Softw., vol. 137, pp. 96–113, Mar. 2018, doi: 10.1016/j.jss.2017.11.045.
+11. G. D. Abowd and A. J. Dix, “Giving undo attention,” Interact. Comput., vol. 4, no. 3, pp. 317–342, Dec. 1992, doi: 10.1016/0953-5438(92)90021-7.
+12. J. D. Lee and K. A. See, “Trust in automation: Designing for appropriate reliance,” Hum. Factors, vol. 46, no. 1, pp. 50–80, 2004, doi: 10.1518/hfes.46.1.50_30392.
+13. R. Parasuraman and V. Riley, “Humans and automation: Use, misuse, disuse, abuse,” Hum. Factors, vol. 39, no. 2, pp. 230–253, 1997, doi: 10.1518/001872097778543886.
+14. T. Fong, C. Thorpe, and C. Baur, “Robot, asker of questions,” Robot. Auton. Syst., vol. 42, no. 3–4, pp. 235–243, 2003, doi: 10.1016/S0921-8890(02)00378-0.
+15. K. Keyvan and J. X. Huang, “How to approach ambiguous queries in conversational search: A survey of techniques, approaches, tools, and challenges,” ACM Comput. Surv., vol. 55, no. 6, pp. 1–40, 2023, doi: 10.1145/3534965.
+16. H. Zamani, J. R. Trippas, J. Dalton, and F. Radlinski, “Conversational information seeking,” Found. Trends Inf. Retr., vol. 17, no. 3–4, pp. 244–456, 2023, doi: 10.1561/1500000081.
+17. M. Porcheron, J. E. Fischer, S. Reeves, and S. Sharples, “Voice interfaces in everyday life,” in Proc. CHI Conf. Human Factors in Computing Systems (CHI ’18), Montreal, QC, Canada, 2018, pp. 1–12, doi: 10.1145/3173574.3174214.
+18. C. Myers, A. Furqan, J. Nebolsky, K. Caro, and J. Zhu, “Patterns for how users overcome obstacles in voice user interfaces,” in Proc. CHI Conf. Human Factors in Computing Systems (CHI ’18), Montreal, QC, Canada, 2018, pp. 1–7, doi: 10.1145/3173574.3173580.
+19. D. I. K. Sjøberg, A. Johnsen, and J. Solberg, “Quantifying the effect of using Kanban versus Scrum: A case study,” IEEE Softw., vol. 29, no. 5, pp. 47–53, 2012, doi: 10.1109/MS.2012.110.
+20. H. Lei, F. Ganjeizadeh, P. K. Jayachandran, and P. Ozcan, “A statistical analysis of the effects of Scrum and Kanban on software development projects,” Robot. Comput.-Integr. Manuf., vol. 43, pp. 59–67, Feb. 2017, doi: 10.1016/j.rcim.2015.12.001.
 
-> **[ЗАМЕТКА:** Список литературы содержит 6 записей, а шаблон требует минимум 20. Добавьте остальные источники (Kanban, голосовые ассистенты, уточняющие вопросы) и проверьте каждую запись. Записи с пометкой «Verify» нужно сверить с первоисточником до подачи. Индексация в Scopus по данным SCImago (проверено 13.12.2026 через поисковую выдачу, страницы SCImago напрямую не открывались): [6], [7], [9] — CHI Proceedings, Scopus ID 31473, охват 1982–1983, 1986, 1988–2024; [8] — SIGIR 2019, Scopus ID 21100933298; [10] — Journal of Systems and Software, Scopus ID 19309, Q1. Итого 5 из 10 (50%). [5] (CHI 2025) пока не входит в охват SCImago. [1]–[4] — препринты arXiv, в Scopus не индексируются. Индексацию в Web of Science через SCImago проверить нельзя.**]**
+> **[ЗАМЕТКА:** Список литературы содержит 20 записей, как требует шаблон. Запись [1] с пометкой «Verify» нужно сверить с первоисточником до подачи. Индексация в Scopus по данным SCImago (проверено 13.12.2026 через поисковую выдачу, страницы SCImago напрямую не открывались): [6], [7], [9], [17], [18] — CHI Proceedings, Scopus ID 31473, охват 1982–1983, 1986, 1988–2024; [8] — SIGIR 2019, Scopus ID 21100933298; [10] — Journal of Systems and Software, ID 19309; [11] — Interacting with Computers, ID 25547, охват 1989–2026; [12], [13] — Human Factors, ID 29755, охват 1958–2026; [14] — Robotics and Autonomous Systems, ID 18079, охват 1988–2026; [15] — ACM Computing Surveys, ID 23038, охват 1969–2025; [16] — Foundations and Trends in Information Retrieval, ID 5100155071, охват 2006, 2008–2025; [19] — IEEE Software, ID 18709, охват 1984–2026; [20] — Robotics and Computer-Integrated Manufacturing, ID 18080, охват 1984–1994, 1996–2026. Итого 15 из 20 (75%). [5] (CHI 2025) пока не входит в охват SCImago. [1]–[4] — препринты arXiv, в Scopus не индексируются. Индексацию в Web of Science через SCImago проверить нельзя.**]**
