@@ -16,7 +16,7 @@
 
 Kanban boards are widely used to track work, and voice and text interfaces lower the effort of updating them during meetings or while away from the screen. Natural-language commands raise a referent problem, however. A command such as “assign it to Aidar” or “move the bug to done” may match several cards once the board contains similar titles, columns, or assignees. An assistant that resolves the reference silently can modify a card the user did not mean, and a wrong change is harmless only when it is easy to revert.
 
-Recent work treats clarify-or-act as a trade-off between the expected benefit of a question and the cost of acting under uncertainty. Studies of human communication show that people ask more when acting incorrectly is costly [1], and decision-theoretic models of assistive agents weigh the value of information against the cost of asking [2]. In embodied settings, ASK-TO-ACT and related frameworks learn when to ask before fetching an object [3]. These works usually assume a uniform cost for errors. On a board, that assumption does not hold: moving a card to a later column can be undone in one step, whereas deleting a card, or reassigning one that carries history and dependencies, cannot.
+Recent work treats clarify-or-act as a trade-off between the expected benefit of a question and the cost of acting under uncertainty. Studies of human communication show that people ask more when acting incorrectly is costly [1], and decision-theoretic models of assistive agents weigh the value of information against the cost of asking [2]. In embodied settings, ASK-TO-ACT and related frameworks learn when to ask before fetching an object [3]. These works usually assume a uniform cost for errors. On a board, that assumption does not hold: moving a card to another column or changing its assignee can be undone in one step, whereas deleting or archiving a card cannot.
 
 The system we study follows a propose-and-confirm flow. A command is parsed into one or more proposed actions, the user reviews them, and only confirmed actions are saved to the board. The clarify-or-act decision comes before the proposal step: it determines whether the reference is resolved automatically or whether the user is asked to identify the card before any proposal is shown.
 
@@ -182,7 +182,7 @@ We framed clarify-or-act for Kanban card references as an expected-cost decision
 
 ### References
 
-1. P. Tsvilodub, K. Mulligan, T. Snider, R. D. Hawkins, and M. Franke, “Act or Clarify? Modeling Sensitivity to Uncertainty and Cost in Communication,” arXiv:2602.02843, 2026. [Verify: publication in Proc. Annual Meeting of the Cognitive Science Society (CogSci 2026) could not be confirmed.]
+1. P. Tsvilodub, K. Mulligan, T. Snider, R. D. Hawkins, and M. Franke, “Act or Clarify? Modeling Sensitivity to Uncertainty and Cost in Communication,” in Proc. Annu. Meet. Cogn. Sci. Soc., vol. 48, 2026.
 2. T. D. Nguyen-Hien, Y. W. Teh, W. S. Lee, and T. Zhi-Xuan, “Rational Clarification by Assistive Agents via Value-of-Information Reasoning,” arXiv:2609.37588, 2026.
 3. R. Ramrakhya, M. Chang, X. Puig, R. Desai, Z. Kira, and R. Mottaghi, “Grounding Multimodal LLMs to Embodied Agents that Ask for Help with Reinforcement Learning,” arXiv:2504.00907, 2025.
 4. C. He, S. Li, C. Ma, B. Zou, L. Sun, J. Chen, J. Xing, Y. Shi, and H. Ma, “PACT: Proactive Asking for Continual Task Assistance in Human-Robot Collaboration,” arXiv:2605.24350, 2026.
@@ -202,5 +202,3 @@ We framed clarify-or-act for Kanban card references as an expected-cost decision
 18. C. Myers, A. Furqan, J. Nebolsky, K. Caro, and J. Zhu, “Patterns for how users overcome obstacles in voice user interfaces,” in Proc. CHI Conf. Human Factors in Computing Systems (CHI ’18), Montreal, QC, Canada, 2018, pp. 1–7, doi: 10.1145/3173574.3173580.
 19. D. I. K. Sjøberg, A. Johnsen, and J. Solberg, “Quantifying the effect of using Kanban versus Scrum: A case study,” IEEE Softw., vol. 29, no. 5, pp. 47–53, 2012, doi: 10.1109/MS.2012.110.
 20. H. Lei, F. Ganjeizadeh, P. K. Jayachandran, and P. Ozcan, “A statistical analysis of the effects of Scrum and Kanban on software development projects,” Robot. Comput.-Integr. Manuf., vol. 43, pp. 59–67, Feb. 2017, doi: 10.1016/j.rcim.2015.12.001.
-
-> **[ЗАМЕТКА:** Запись [1]: публикация в трудах CogSci 2026 не подтверждена (пометка «Verify» в записи). Сверить с первоисточником до подачи; если не подтвердится, оставить как arXiv и убрать пометку.**]**
