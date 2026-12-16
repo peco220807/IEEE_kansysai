@@ -1,4 +1,4 @@
-# Simulation for Section 5–6
+# Simulation for Sections V–VI
 
 Rebuilds the benchmark, runs the four policies and writes every table and figure to `results/`.
 
@@ -25,7 +25,7 @@ The run is deterministic: two runs give byte-identical result files.
 | `evaluate.py` | Metrics, choice of τ on dev, paired bootstrap |
 | `run_all.py` | Runs everything and writes `results/` |
 | `make_figure.py` | Trade-off figure from `results/tradeoff.csv` |
-| `test_simulation.py` | Checks: the Section 4 worked example, parser, split sizes, determinism |
+| `test_simulation.py` | Checks: the Section IV-A worked example, parser, split sizes, determinism |
 
 ## Outputs (`results/`)
 
@@ -41,7 +41,7 @@ The run is deterministic: two runs give byte-identical result files.
 
 ## Design decisions not fixed by the paper text
 
-These choices are needed to run the experiment. Section 5 should state the ones that matter.
+These choices are needed to run the experiment. Section V should state the ones that matter.
 
 1. **Sessions.** One board = one session. Commands on a board are processed in order and k
    (questions already asked) restarts at 0 on each board. Each policy has its own k.
@@ -50,7 +50,7 @@ These choices are needed to run the experiment. Section 5 should state the ones 
 3. **Candidate set.** A card is a candidate if at least one reference word matches a word of its
    title, exactly or with one typo (edit distance 1, words of 4+ letters). The softmax runs over
    candidates only. Every benchmark command has at least 2 candidates and the gold card among
-   them (assumption 1 of Section 3), so always-ask asks on every command.
+   them (assumption (1) of Section III), so always-ask asks on every command.
 4. **Score** = 2.0 × matched words + 1.5 × (column named and matches) + 1.5 × (person named and
    matches) + 1.0 × recency, softmax temperature 1. These weights were set before the first run
    and were not tuned on any split.
@@ -71,9 +71,9 @@ These choices are needed to run the experiment. Section 5 should state the ones 
 11. **Bootstrap** resamples test commands with replacement (percentile 95% CI). It ignores the
     session structure.
 
-## Differences from the Section 5 text (resolved)
+## Differences from the Section V text (resolved)
 
-Section 5 of the draft now matches the code: "dependencies" was removed from the board
+Section V of the draft now matches the code: "dependencies" was removed from the board
 description, the history is described as a recency rank, the softmax is said to run over
 candidates only (decision 3), and sessions (decision 1) and the choice of τ (decision 7) have
 their own paragraphs.

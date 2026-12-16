@@ -12,7 +12,7 @@
 
 ---
 
-## Introduction
+## I. Introduction
 
 Kanban boards are widely used to track work, and voice and text interfaces lower the effort of updating them during meetings or while away from the screen. Natural-language commands raise a referent problem, however. A command such as “assign it to Aidar” or “move the bug to done” may match several cards once the board contains similar titles, columns, or assignees. An assistant that resolves the reference silently can modify a card the user did not mean, and a wrong change is harmless only when it is easy to revert.
 
@@ -20,9 +20,9 @@ Recent work treats clarify-or-act as a trade-off between the expected benefit of
 
 The system we study follows a propose-and-confirm flow. A command is parsed into one or more proposed actions, the user reviews them, and only confirmed actions are saved to the board. The clarify-or-act decision comes before the proposal step: it determines whether the reference is resolved automatically or whether the user is asked to identify the card before any proposal is shown.
 
-This paper makes three contributions. First, we formulate the clarify-or-act decision for card references with an error cost that depends on the reversibility of the proposed action and a cost of asking that grows with fatigue. Second, we compare four policies on a labeled benchmark of ambiguous commands with a simulated user. Third, we report a sensitivity analysis over the cost weights, which are assumptions and cannot be fixed from first principles. The remainder of the paper reviews related work, defines the problem, describes the policies, reports the setup and results, and discusses limitations.
+This paper makes three contributions. First, we formulate the clarify-or-act decision for card references with an error cost that depends on the reversibility of the proposed action and a cost of asking that grows with fatigue. Second, we compare four policies on a labeled benchmark of ambiguous commands with a simulated user. Third, we report a sensitivity analysis over the cost weights, which are assumptions and cannot be fixed from first principles. Section II reviews related work, Section III defines the problem, Section IV describes the policies, Sections V and VI report the experimental setup and results, Section VII discusses limitations, and Section VIII concludes.
 
-## Related Work
+## II. Related Work
 
 *Clarification as decision-making.* Tsvilodub et al. show that human clarification requests track both uncertainty about the speaker’s goal and the cost of acting without more information [1]. Nguyen-Hien et al. propose REVOIR (Rational Enquiry via Value-of-Information Reasoning), which asks a question only when its expected improvement in task reward justifies the cost, and achieves comparable success with fewer questions [2]. Both studies use task reward or regret as the criterion. Neither models the reversibility of actions in a structured application state, such as a task board.
 
@@ -38,7 +38,7 @@ This paper makes three contributions. First, we formulate the clarify-or-act dec
 
 To our knowledge, no study combines a reversibility-aware error cost with clarify-or-act decisions for references to cards on a Kanban board. We state this gap with caution, since our literature search was not exhaustive.
 
-## Problem Formulation
+## III. Problem Formulation
 
 Let B denote a board state, consisting of columns, cards with titles and fields, assignees, and an action history, and let x be a user command. Parsing x against B yields a set of candidate cards C(x) = {c_1, …, c_n} and a candidate action a with type r ∈ {reversible, irreversible}. We estimate a distribution p_i = P(c_i | x, B) over candidates, with p_max = max_i p_i. The assistant chooses among three options: act on the most probable candidate, ask a clarifying question, or show the candidates for selection. In this paper we restrict the choice to act and ask.
 
@@ -62,11 +62,11 @@ The model rests on three assumptions, which we state explicitly:
 
 The first assumption excludes commands that refer to several cards at once, which are treated separately in future work.
 
-## Policies
+## IV. Policies
 
 We compare four policies. Always-act selects the highest-probability candidate. Always-ask asks whenever more than one candidate has nonzero probability. Threshold asks when p_max falls below a value τ, chosen on a development split. The proposed policy applies the decision rule above with w_rev, w_irr, c_q, and α set as described in the experimental setup. Ties and single-candidate cases are resolved by acting, so no policy asks when the reference is unambiguous.
 
-### Worked Example
+### A. Worked Example
 
 To illustrate the rule, consider two commands with the same two candidates, p_1 = 0.7 and p_2 = 0.3, with e = 0.05 and k = 0. For “move the review task to done”, the action is reversible, so w(r) = w_rev = 1. Equation (1) gives E_act = 0.3 and Equation (2) gives E_ask = 1.5 + 0.05 = 1.55, so the assistant acts. For “delete the login task”, the action is irreversible, so w(r) = w_irr = 10. Now E_act = 3.0 and E_ask = 2.0, so the assistant asks. The probabilities are the same in both cases, and only the reversibility of the action changes the decision. These numbers are illustrative and are not experimental results.
 
@@ -79,7 +79,7 @@ To illustrate the rule, consider two commands with the same two candidates, p_1 
 | Threshold           | Ask if p_max below τ   | p_max < τ              |
 | Reversibility-aware | Ask if E_ask < E_act   | Eqs. (1)–(3)           |
 
-## Experimental Setup
+## V. Experimental Setup
 
 *Benchmark.* The benchmark contains 200 ambiguous commands over 30 synthetic boards with 20 to 60 cards each. Each board has five columns (backlog, to do, in progress, review, done), and each card has an identifier, a three-word title of the form verb–object–noun (for example, “fix login bug”), a column, an assignee, a due date, and a recency rank that records the order in which the cards were last changed. Titles are drawn from 8 verbs, 12 objects, and 10 nouns, so many cards on a board share words. The action vocabulary has five operations:
 
@@ -107,7 +107,7 @@ The split is made by board: 8 boards hold the 50 development commands, used only
 
 *Reproducibility.* All policies use the same candidate probabilities, so differences come from the decision rule alone. The board generator, command templates, matcher, policies, and evaluation are released with the paper as Python 3.11 code that uses only the standard library (matplotlib is used for the figure). The random seeds are 2027 for the benchmark, 17 for the simulated user, and 24 for the bootstrap. One script rebuilds every number, table, and figure in Section VI, and repeated runs produce identical outputs.
 
-## Results
+## VI. Results
 
 *Matcher calibration.* On the test split, the top candidate was the gold card for 76.7% of the commands; on the development split, for 78.0%. Over all 200 commands, grouped by p_max into the bins [0, 0.2), [0.2, 0.4), [0.4, 0.6), [0.6, 0.8), and [0.8, 1.0], the bins held 14, 63, 65, 43, and 15 commands, had a mean p_max of 0.17, 0.31, 0.50, 0.70, and 0.88, and had a top-candidate accuracy of 21.4%, 63.5%, 83.1%, 97.7%, and 100%.
 
@@ -158,7 +158,7 @@ Over all 27 settings per value of e, the reversibility-aware policy had a lower 
 
 **Fig. 1.** Irreversible (a) and reversible (b) errors per 100 commands against questions per 100 commands on the test split, e = 0.05, default weights. Grey line: threshold policy for τ from 0.00 to 1.00. Black line: reversibility-aware policy for c_q from 0.05 to 10; the star marks c_q = 1.5. Square: always-act. Triangle: always-ask.
 
-## Discussion and Limitations
+## VII. Discussion and Limitations
 
 The results support a narrower claim than a general cost advantage. The reversibility-aware policy does what the cost model asks of it: it concentrates questions on irreversible commands and removes most irreversible errors. Whether this lowers the total cost depends on two conditions that the model itself predicts. First, an irreversible error must be much costlier than a reversible one. At w_irr = 3 and w_irr = 10, the policy was never significantly cheaper than the threshold policy, and at w_irr = 30 with a reliable user it was significantly cheaper in 7 of 9 settings. Second, the user's answers must be reliable. With answer error rate e, a question before an irreversible action still leads to a wrong card with probability about e, so its expected cost is about c_q + e · w_irr, which at e = 0.10 and w_irr = 30 is 1.5 + 3 = 4.5. At e = 0.05 and e = 0.10, no setting of the grid showed a significant cost advantage.
 
@@ -174,7 +174,7 @@ Threats to validity fall into three groups. For internal validity, the simulated
 
 The decision rule also suggests an interface consequence. When the policy asks, the question should name the candidates and the action explicitly, so the answer takes a single tap or word. When it acts on a reversible change, the interface should show an undo control rather than a confirmation dialog. Both choices follow from the cost model and could be tested in a later user study, but they are not evaluated here.
 
-## Conclusion
+## VIII. Conclusion
 
 We framed clarify-or-act for Kanban card references as an expected-cost decision, in which the cost of an error depends on whether the change can be reversed and the cost of asking grows with fatigue. In a simulation with 200 commands, the resulting policy removed most irreversible errors by asking mainly before irreversible actions. It lowered the total weighted cost relative to a tuned confidence threshold only when irreversible errors were much costlier than reversible ones and the simulated user answered without errors, which is the condition under which the cost model predicts a gain. With user error rates of 0.05 and 0.10, the advantage was not significant. Reversibility-aware clarification is therefore worth its questions mainly for destructive actions with reliable confirmation, and its benefit depends on well-calibrated candidate probabilities. Future work will calibrate the candidate probabilities, evaluate the policy on a larger test set, replace the rule-based candidate generator with an LLM parser, collect real user data to estimate the cost weights, and extend the policy with a list-selection option.
 

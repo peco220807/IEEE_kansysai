@@ -1,4 +1,4 @@
-"""Rule-based candidate generator (Section 5, Candidate generation).
+"""Rule-based candidate generator (Section V, Candidate generation).
 
 A command is parsed with the templates below into an action, a card reference and a
 target. The reference is compared with every card on the board. A card becomes a

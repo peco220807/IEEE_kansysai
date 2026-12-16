@@ -13,7 +13,7 @@ from policies import decide_ask, expected_costs, run_policy  # noqa: E402
 
 
 class WorkedExample(unittest.TestCase):
-    """Section 4: p = (0.7, 0.3), e = 0.05, k = 0, default weights."""
+    """Section IV-A: p = (0.7, 0.3), e = 0.05, k = 0, default weights."""
 
     def test_reversible_acts(self):
         e_act, e_ask = expected_costs(0.7, "reversible", 0, 0.05, C.DEFAULTS)

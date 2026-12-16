@@ -1,4 +1,4 @@
-"""Builds the synthetic boards and the labelled ambiguous commands (Section 5, Benchmark)."""
+"""Builds the synthetic boards and the labelled ambiguous commands (Section V, Benchmark)."""
 
 import random
 

@@ -1,4 +1,4 @@
-"""Metrics, choice of tau on the dev split, and paired bootstrap (Section 5, Metrics)."""
+"""Metrics, choice of tau on the dev split, and paired bootstrap (Section V, Metrics)."""
 
 import random
 

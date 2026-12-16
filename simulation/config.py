@@ -6,7 +6,7 @@ SEED_BENCHMARK = 2027   # boards and commands
 SEED_USER = 17          # simulated user's answers
 SEED_BOOTSTRAP = 24     # bootstrap resampling
 
-# Benchmark size (Section 5).
+# Benchmark size (Section V).
 N_BOARDS = 30
 MIN_CARDS, MAX_CARDS = 20, 60
 N_DEV_BOARDS = 8        # 8 boards hold the 50 dev commands, 22 boards hold the 150 test commands
@@ -24,7 +24,7 @@ TITLE_OBJECTS = ["login", "signup", "payment", "search", "profile", "dashboard",
 TITLE_NOUNS = ["bug", "page", "api", "form", "tests", "docs", "timeout", "validation",
                "layout", "endpoint"]
 
-# Actions and their reversibility (Section 5).
+# Actions and their reversibility (Section V).
 ACTIONS = {
     "move": "reversible",
     "assign": "reversible",
@@ -47,7 +47,7 @@ W_PERSON = 1.5      # card is assigned to the person named in the reference
 W_RECENCY = 1.0     # 1 for the most recently touched card, 0 for the least
 SOFTMAX_TEMPERATURE = 1.0
 
-# Cost model defaults and sensitivity grid (Section 5).
+# Cost model defaults and sensitivity grid (Section V).
 DEFAULTS = {"w_rev": 1.0, "w_irr": 10.0, "c_q": 1.5, "alpha": 0.2}
 USER_ERROR_RATES = [0.0, 0.05, 0.10]
 GRID_W_IRR = [3.0, 10.0, 30.0]

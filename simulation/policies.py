@@ -1,4 +1,4 @@
-"""The four policies (Section 4) and the simulation of one session per board."""
+"""The four policies (Section IV) and the simulation of one session per board."""
 
 POLICIES = ["always_act", "always_ask", "threshold", "proposed"]
 
