@@ -178,8 +178,6 @@ The decision rule also suggests an interface consequence. When the policy asks, 
 
 We framed clarify-or-act for Kanban card references as an expected-cost decision, in which the cost of an error depends on whether the change can be reversed and the cost of asking grows with fatigue. In a simulation with 200 commands, the resulting policy removed most irreversible errors by asking mainly before irreversible actions. It lowered the total weighted cost relative to a tuned confidence threshold only when irreversible errors were much costlier than reversible ones and the simulated user answered without errors, which is the condition under which the cost model predicts a gain. With user error rates of 0.05 and 0.10, the advantage was not significant. Reversibility-aware clarification is therefore worth its questions mainly for destructive actions with reliable confirmation, and its benefit depends on well-calibrated candidate probabilities. Future work will calibrate the candidate probabilities, evaluate the policy on a larger test set, replace the rule-based candidate generator with an LLM parser, collect real user data to estimate the cost weights, and extend the policy with a list-selection option.
 
-> **[ЗАМЕТКА:** Раздел Acknowledgment удалён, пока нет информации о гранте или поддержке. Если данные появятся, верните раздел перед References.**]**
-
 ### References
 
 1. P. Tsvilodub, K. Mulligan, T. Snider, R. D. Hawkins, and M. Franke, “Act or Clarify? Modeling Sensitivity to Uncertainty and Cost in Communication,” in Proc. Annu. Meet. Cogn. Sci. Soc., vol. 48, 2026.
